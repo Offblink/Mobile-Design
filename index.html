@@ -51,7 +51,7 @@ footer a{color:#8fd0ff;text-decoration:none}
 
 <div class="group">
   <h2><span class="sw" style="background:#6750A4"></span>Android · Material 3 Expressive</h2>
-  <div class="desc">弹簧动效（spatial 回弹 / effects 临界阻尼）· 形状多样 · 强调字重 · 组件替换 · 胶囊导航</div>
+  <div class="desc">弹簧物理（12 弹簧 token）· 35 形状库 + 形变 · 30 个 type style · 10 级角半径 · expressive 新组件（split button / toolbar / wavy progress / loading indicator / slider）· 胶囊导航</div>
   <div class="grid">
     <a class="card" href="components/android-m3/spring-switch/index.html"><div class="n">弹簧开关</div><div class="id">spring-switch</div><div class="d">knob 走弹簧、轨道色不回弹的双轨动效开关</div></a>
     <a class="card" href="components/android-m3/button-group/index.html"><div class="n">连接式分段按钮</div><div class="id">button-group</div><div class="d">ButtonGroup，替代过时的 SegmentedButton</div></a>
@@ -59,6 +59,12 @@ footer a{color:#8fd0ff;text-decoration:none}
     <a class="card" href="components/android-m3/morph-loader/index.html"><div class="n">形变装载器</div><div class="id">morph-loader</div><div class="d">多边形形状形变，替代圆形转圈 spinner</div></a>
     <a class="card" href="components/android-m3/nav-pill-bar/index.html"><div class="n">胶囊导航条</div><div class="id">nav-pill-bar</div><div class="d">底部导航 + 弹射平移的胶囊指示器 + 平移切页</div></a>
     <a class="card" href="components/android-m3/expressive-card/index.html"><div class="n">表现力卡片</div><div class="id">expressive-card</div><div class="d">Hero moment：形变 + 色移 + 强调字重同帧联动</div></a>
+    <a class="card" href="components/android-m3/shape-gallery/index.html"><div class="n">形状库 · 35 shapes</div><div class="id">shape-gallery</div><div class="d">官方只在 Figma/Compose 提供的 35 形状，落成等点数 clip-path，换 class 即形变</div></a>
+    <a class="card" href="components/android-m3/split-button/index.html"><div class="n">分离按钮</div><div class="id">split-button</div><div class="d">主操作 + 菜单，2dp 缝与内侧角按尺寸分档；旋转走 standard 动效</div></a>
+    <a class="card" href="components/android-m3/toolbar/index.html"><div class="n">工具条</div><div class="id">toolbar</div><div class="d">浮动 / 停靠 / 垂直三变体，替代过时的 bottom app bar</div></a>
+    <a class="card" href="components/android-m3/loading-indicator/index.html"><div class="n">装载器 · 7 形变序列</div><div class="id">loading-indicator</div><div class="d">官方 7 形状序列 + Spring(200,.6) 形变 + 双旋转，替代圆形 spinner</div></a>
+    <a class="card" href="components/android-m3/wavy-progress/index.html"><div class="n">波浪进度条</div><div class="id">wavy-progress</div><div class="d">expressive 的 wavy 配置：线性/环形 × 确定/不确定 × 4/8/12dp 粗细</div></a>
+    <a class="card" href="components/android-m3/expressive-slider/index.html"><div class="n">滑块</div><div class="id">expressive-slider</div><div class="d">XS–XL 五档尺寸 + 内侧图标 + 停止点吸附 + 按下变窄的手柄</div></a>
   </div>
 </div>
 
@@ -88,10 +94,13 @@ footer a{color:#8fd0ff;text-decoration:none}
 </div>
 
 <footer>
-  设计规则出自三个开源 skill：<a href="https://github.com/hamen/material-3-skill">hamen/material-3-skill</a>（MIT）、
+  设计规则与形状路径来自六个开源来源：<a href="https://github.com/hamen/material-3-skill">hamen/material-3-skill</a>（MIT）、
   <a href="https://github.com/dickwu/apple-design-skill">dickwu/apple-design-skill</a>、
-  <a href="https://github.com/ivan-magda/mobile-design-skills">ivan-magda/mobile-design-skills</a>（MIT）——
-  本仓库的 HTML/CSS/JS 为原创实现。许可：MIT。
+  <a href="https://github.com/ivan-magda/mobile-design-skills">ivan-magda/mobile-design-skills</a>（MIT）、
+  <a href="https://github.com/lnkiai/m3e-canvas">lnkiai/m3e-canvas</a>（MIT）、
+  <a href="https://github.com/matraic/m3e">matraic/m3e</a>（MIT）、
+  <a href="https://github.com/abhixv/google-m3-expressive-design-skill">abhixv/google-m3-expressive-design-skill</a>（MIT）——
+  本仓库的 HTML/CSS/JS 为原创实现，形状路径见 <code>tools/shape-paths.json</code>。许可：MIT。
 </footer>
 
 </body>
