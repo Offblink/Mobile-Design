@@ -1,0 +1,44 @@
+/* ============================================================
+   shape-gallery · M3 Expressive 形状库 + 角半径 10 级
+   依赖：shared/tokens.css（弹簧 token / 角半径 token）
+        shared/shapes.css（35 个 clip-path polygon）
+   ============================================================ */
+
+.phone{background:var(--m3-surface)}
+.md3-status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:12px;font-weight:700;color:var(--m3-on-surface);z-index:30;pointer-events:none}
+.md3-scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 16px 28px;scrollbar-width:none}
+.md3-scroll::-webkit-scrollbar{display:none}
+
+/* 标题走 M3 type scale 的基线档 */
+.md3-h2{font-size:1.375rem;line-height:1.75rem;font-weight:500;color:var(--m3-on-surface);letter-spacing:0}
+.md3-lead{font-size:.75rem;line-height:1rem;letter-spacing:.0333em;color:var(--m3-on-surface-variant);margin:6px 0 14px}
+
+/* ---------- Hero：自动形变的大形状 ---------- */
+.hero-wrap{display:flex;align-items:center;gap:16px;background:var(--m3-sc-low);border-radius:var(--shape-xl);padding:16px;margin-bottom:18px}
+.hero-shape{width:112px;height:112px;flex:none;
+  background:linear-gradient(135deg,var(--m3-primary-container),var(--m3-tertiary-container))}
+.hero-name{font-family:Consolas,monospace;font-size:.75rem;letter-spacing:.0417em;color:var(--m3-on-secondary-container);
+  background:var(--m3-secondary-container);border-radius:var(--shape-sm);padding:6px 10px;font-weight:500}
+
+.sec-title{font-size:.6875rem;line-height:1rem;letter-spacing:.0455em;font-weight:700;color:var(--m3-on-surface-variant);
+  margin:4px 0 8px;text-transform:uppercase}
+
+/* ---------- 角半径 10 级 ---------- */
+.radius-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+.radius-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.radius-box{width:100%;aspect-ratio:1;background:var(--m3-primary-container);border:1.5px solid var(--m3-primary)}
+.radius-cap{font-size:9px;font-family:Consolas,monospace;color:var(--m3-on-surface-variant)}
+
+/* ---------- 35 shapes 网格 ---------- */
+.shape-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 12px;padding-bottom:8px}
+.shape-cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.shape-cell .shape{width:100%;background:var(--m3-sc-high);cursor:pointer;
+  transition:clip-path var(--spring-expressive-fast-spatial) var(--spring-expressive-fast-spatial-dur),
+             background var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur)}
+.shape-cell .shape:hover{background:var(--m3-secondary-container)}
+.shape-cell .shape.on{background:var(--m3-primary)}
+.shape-cell span{font-size:8.5px;font-family:Consolas,monospace;color:var(--m3-on-surface-variant);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){ .shape{transition:none} }

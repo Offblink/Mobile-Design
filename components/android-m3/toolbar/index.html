@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具条 · mobile-design</title>
+<link rel="stylesheet" href="../../../shared/tokens.css">
+<link rel="stylesheet" href="../../../shared/frame.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-head">
+    <div class="tags"><span class="tag">android-m3</span><span class="tag alt">toolbar · 新组件</span></div>
+    <h1>工具条（toolbar）</h1>
+    <p>M3 Expressive 用 <b>toolbar</b> 取代过时的 bottom app bar：<b>docked</b>（满宽、直角、放全局动作）与 <b>floating</b>（全圆角、带高度、浮在内容上、放上下文动作）。两者默认都是 64dp 高、最小外边距 16dp（垂直浮动 24dp）；容器本身没有交互，交互全在里面的 icon button 上。</p>
+    <a class="home" href="../../../index.html">← 返回组件总览</a>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen" id="screen">
+      <div class="md3-status"><span>9:41</span><span>▮▮▮ ⌁ 87%</span></div>
+      <div class="content">
+        <h2 class="md3-h2">湖畔笔记</h2>
+        <div class="chips">
+          <button class="chip on" data-mode="floating">浮动</button>
+          <button class="chip" data-mode="docked">停靠</button>
+          <button class="chip" data-mode="vertical">垂直</button>
+          <button class="chip alt" id="vibrant">Vibrant</button>
+        </div>
+        <p class="md3-body">周六上午十点，老地方。湖面比上周高了一掌，芦苇还没黄。相机带两块电池。</p>
+        <div class="media"></div>
+        <p class="md3-body">回来时走北岸，光线斜着打进林子里，快门 1/250、f2.8、ISO 400。下次带三脚架。</p>
+        <div class="media short"></div>
+        <p class="md3-body">清单：电池 ×2、存储卡 ×2、雨衣、热茶。</p>
+      </div>
+
+      <!-- 浮动：全圆角 + 高度 + 16dp 外边距 -->
+      <div class="toolbar floating" id="tbFloating">
+        <button class="ibtn" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg></button>
+        <button class="ibtn" aria-label="重做"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg></button>
+        <span class="tb-div"></span>
+        <button class="ibtn" aria-label="画笔"><svg viewBox="0 0 24 24"><path d="M12 19l7-7-3-3-7 7-1 4 4-1Z"/><path d="M16 9l2-2a2.1 2.1 0 0 0-3-3l-2 2"/></svg></button>
+        <button class="ibtn tonal on" aria-pressed="true" aria-label="高亮"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16l5-12 5 12"/></svg></button>
+        <button class="ibtn filled" aria-label="分享"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg></button>
+      </div>
+
+      <!-- 停靠：满宽、直角、16dp 内边距 -->
+      <div class="toolbar docked" id="tbDocked">
+        <button class="ibtn" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+        <span class="docked-title">湖畔笔记</span>
+        <button class="ibtn filled" aria-label="完成"><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+      </div>
+
+      <!-- 垂直浮动：右侧、24dp 外边距 -->
+      <div class="toolbar vertical" id="tbVertical">
+        <button class="ibtn" aria-label="撤销"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg></button>
+        <button class="ibtn tonal on" aria-pressed="true" aria-label="高亮"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16l5-12 5 12"/></svg></button>
+        <button class="ibtn" aria-label="画笔"><svg viewBox="0 0 24 24"><path d="M12 19l7-7-3-3-7 7-1 4 4-1Z"/></svg></button>
+        <button class="ibtn filled" aria-label="分享"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/></svg></button>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h2>组件要点</h2>
+      <ul>
+        <li><b>64dp / 16dp / 32dp</b>：所有 toolbar 默认 64dp 高、最小外边距 16dp、项间默认 32dp（居中配置可收到 8dp）。垂直浮动的最小边距是 <b>24dp</b>。</li>
+        <li><b>容器不交互</b>：hover / ripple / focus 全部发生在容器里的 icon button 上；focus 落在第一个可交互项。</li>
+        <li><b>强调只能一个</b>：混入一个 filled icon button 给单个动作加权（这里「分享」），其余保持等权。</li>
+        <li><b>Vibrant 配色</b>：容器 primary-container、filled 按钮 primary、toggle tonal 换成 surface-container——用于「临时进入编辑模式」这类状态。</li>
+      </ul>
+      <h2>动手点</h2>
+      <ul>
+        <li>切「浮动 / 停靠 / 垂直」三个变体：注意圆角、外边距、项间距离三处差异。</li>
+        <li>点「Vibrant」：容器与按钮角色同时翻面，用来提示页面行为改变。</li>
+        <li>点高亮按钮：tonal 选中态走 secondary-container + 勾选状态层。</li>
+      </ul>
+      <h2>刻意没做</h2>
+      <ul class="never">
+        <li>不同时显示 docked toolbar 与 navigation bar；不给容器加交互态；不在窄屏塞多个 toolbar。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

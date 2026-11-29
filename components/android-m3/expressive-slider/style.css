@@ -1,0 +1,76 @@
+/* ============================================================
+   expressive-slider · M3 Expressive 滑块
+   尺寸档（轨道高 / 手柄高 / 轨道圆角）：
+     xs 16/44/8 · s 24/44/8 · m 40/52/12 · l 56/68/16 · xl 96/108/28
+   手柄宽恒为 4dp，按下收窄到 2dp；数值标签 48×44、悬在手柄上方 4dp
+   ============================================================ */
+
+.phone{background:var(--m3-surface)}
+.md3-status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:12px;font-weight:700;color:var(--m3-on-surface);z-index:30;pointer-events:none}
+.md3-scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 28px;scrollbar-width:none}
+.md3-scroll::-webkit-scrollbar{display:none}
+.md3-h2{font-size:1.375rem;line-height:1.75rem;font-weight:500;color:var(--m3-on-surface);margin-bottom:16px}
+
+.card{background:var(--m3-sc-low);border-radius:var(--shape-xl);padding:18px 18px 22px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.label{font-size:.875rem;line-height:1.25rem;letter-spacing:.0071em;font-weight:500;color:var(--m3-on-surface)}
+.val{font-family:Consolas,monospace;font-size:.75rem;color:var(--m3-on-surface-variant)}
+
+/* ---------- 滑块本体 ---------- */
+.slider{
+  --track-h:16px;--handle-h:44px;--track-r:8px;
+  position:relative;height:var(--handle-h);display:flex;align-items:center;
+  touch-action:none;user-select:none;cursor:pointer;
+}
+.slider[data-size="s"]{--track-h:24px;--handle-h:44px;--track-r:8px}
+.slider[data-size="m"]{--track-h:40px;--handle-h:52px;--track-r:12px}
+.slider[data-size="l"]{--track-h:56px;--handle-h:68px;--track-r:16px}
+.slider[data-size="xl"]{--track-h:96px;--handle-h:108px;--track-r:28px}
+
+/* 非活动轨道 = 轨道全宽；活动轨道贴在它上面 */
+.sld-track,.sld-active{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  height:var(--track-h);border-radius:var(--track-r);
+}
+.sld-track{width:100%;background:var(--m3-secondary-container)}
+.sld-active{background:var(--m3-primary);width:50%;
+  transition:width var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur)}
+
+/* 内侧图标：坐在轨道里，活动轨道从左往右包到它 */
+.sld-icon{
+  position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--track-h) * .34);
+  width:calc(var(--track-h) * .58);height:calc(var(--track-h) * .58);
+  display:grid;place-items:center;color:var(--m3-on-primary);z-index:2;pointer-events:none;
+}
+.sld-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 停止点：4dp 圆点，未到达用 on-secondary-container，到达/越过用 on-primary */
+.sld-stop{position:absolute;top:50%;width:4px;height:4px;border-radius:50%;
+  transform:translate(-50%,-50%);background:var(--m3-on-secondary-container);opacity:.55;z-index:2;
+  transition:background var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur),
+             opacity var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur)}
+.sld-stop.passed{background:var(--m3-on-primary);opacity:.9}
+
+/* 手柄：竖向细条，4dp → 按下 2dp */
+.sld-handle{
+  position:absolute;top:50%;left:0;width:4px;height:var(--handle-h);border-radius:var(--shape-full);
+  background:var(--m3-primary);transform:translate(-50%,-50%);z-index:3;
+  transition:width var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur),
+             box-shadow var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur);
+}
+.slider.active .sld-handle{width:2px;box-shadow:0 0 0 14px rgba(103,80,164,.06)}
+.slider:focus-visible{outline:2px solid var(--m3-primary);outline-offset:6px;border-radius:var(--shape-sm)}
+
+/* 数值标签：48×44，悬在手柄上方 4dp */
+.sld-label{
+  position:absolute;top:calc(50% - var(--handle-h) / 2 - 48px);left:0;
+  width:48px;height:44px;border-radius:var(--shape-xl);background:var(--m3-primary);color:var(--m3-on-primary);
+  display:grid;place-items:center;font-size:.875rem;font-weight:500;
+  transform:translate(-50%,6px) scale(.9);opacity:0;pointer-events:none;z-index:4;
+  transition:opacity var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur),
+             transform var(--spring-expressive-default-spatial) var(--spring-expressive-default-spatial-dur);
+}
+.slider.active .sld-label,.slider.show-label .sld-label{opacity:1;transform:translate(-50%,0) scale(1)}
+/* XL 的手柄太高，标签改成贴在手柄上方而不是再往上叠 */
+.slider[data-size="xl"] .sld-label{top:calc(50% - var(--handle-h) / 2 - 52px)}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑块 · mobile-design</title>
+<link rel="stylesheet" href="../../../shared/tokens.css">
+<link rel="stylesheet" href="../../../shared/frame.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-head">
+    <div class="tags"><span class="tag">android-m3</span><span class="tag alt">slider · expressive 尺寸/内侧图标/停止点</span></div>
+    <h1>滑块（expressive-slider）</h1>
+    <p>M3 Expressive 给 slider 加了三样基线没有的东西：<b>XS–XL 五个尺寸档</b>（轨道 16/24/40/56/96dp，手柄 44/44/52/68/108dp）、<b>轨道内嵌图标</b>、以及<b>按下时手柄变窄</b>（4dp → 2dp，规格原话是 “a vertical line that shrinks in width when selected”）。停止点让手柄吸附到预设档位，数值标签 48×44 悬在手柄上方。</p>
+    <a class="home" href="../../../index.html">← 返回组件总览</a>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <div class="md3-status"><span>9:41</span><span>▮▮▮ ⌁ 87%</span></div>
+      <div class="md3-scroll">
+        <h2 class="md3-h2">声音与显示</h2>
+
+        <div class="card">
+          <div class="row"><span class="label">媒体音量</span><span class="val" data-for="vol">62</span></div>
+          <div class="slider" id="vol" data-min="0" data-max="100" data-value="62" data-size="xs" data-icon="volume"></div>
+        </div>
+
+        <div class="card">
+          <div class="row"><span class="label">亮度</span><span class="val" data-for="bri">40</span></div>
+          <div class="slider" id="bri" data-min="0" data-max="100" data-value="40" data-size="m" data-icon="sun"></div>
+        </div>
+
+        <div class="card">
+          <div class="row"><span class="label">缩放（5 档停止点）</span><span class="val" data-for="zoom">3</span></div>
+          <div class="slider" id="zoom" data-min="1" data-max="5" data-value="3" data-size="xs" data-stops="1" data-icon="zoom"></div>
+        </div>
+
+        <div class="card">
+          <div class="row"><span class="label">大尺寸（XL · hero 时刻专用）</span><span class="val" data-for="hero">70</span></div>
+          <div class="slider" id="hero" data-min="0" data-max="100" data-value="70" data-size="xl"></div>
+        </div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h2>组件要点</h2>
+      <ul>
+        <li><b>五个尺寸档</b>：轨道高 16 / 24 / 40 / 56 / 96dp，手柄高 44 / 44 / 52 / 68 / 108dp，轨道圆角 8 / 8 / 12 / 16 / 28dp。手柄宽度所有尺寸都是 <b>4dp</b>。</li>
+        <li><b>按下变窄</b>：手柄 4dp → 2dp，用 effects 类短过渡（这里用 <code>--spring-expressive-fast-effects</code>）——它是几何变化但幅度极小，回弹反而抖。</li>
+        <li><b>活动/非活动轨道同高</b>：两条轨道永远一样粗，只有颜色角色不同（primary / secondary-container）。</li>
+        <li><b>停止点吸附</b>：手柄松手落到最近档位；数值标签只在交互中出现（48×44，悬在手柄上方 4dp）。</li>
+        <li><b>内侧图标</b>：图标坐在轨道里，活动轨道绕着它包过去，不是压在图标上。</li>
+      </ul>
+      <h2>动手点</h2>
+      <ul>
+        <li>压住手柄别松：手柄从 4dp 收到 2dp，数值标签弹出。</li>
+        <li>拖「缩放」：松手自动吸到最近的整数档位，停止点变亮。</li>
+        <li>对比 XS 与 XL：同样拖到 50%，视觉噪声差多少。</li>
+      </ul>
+      <h2>刻意没做</h2>
+      <ul class="never">
+        <li>不做 range（双柄）与 centered（正负区间）变体——那是另外两套规则，混讲会错；不让活动/非活动轨道不同高；XL 只用于 hero，不当默认。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

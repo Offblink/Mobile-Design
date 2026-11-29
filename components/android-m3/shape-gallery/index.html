@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形状库 · mobile-design</title>
+<link rel="stylesheet" href="../../../shared/tokens.css">
+<link rel="stylesheet" href="../../../shared/shapes.css">
+<link rel="stylesheet" href="../../../shared/frame.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-head">
+    <div class="tags"><span class="tag">android-m3</span><span class="tag alt">shape · 35 shapes · morph</span></div>
+    <h1>形状库（shape-gallery）</h1>
+    <p>M3 Expressive 的 35 个形状 + 10 级角半径。官方只随 Figma Design Kit 与 Compose <code>MaterialShapes</code> 发布，Web 端没有实现；这里把每个轮廓按弧长重采样成 96 个点、落成 <code>clip-path:polygon()</code>，于是<b>所有形状点数相同</b>——两个形状之间换 class 就能直接插值，形状形变变成一条 CSS transition。</p>
+    <a class="home" href="../../../index.html">← 返回组件总览</a>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <div class="md3-status"><span>9:41</span><span>▮▮▮ ⌁ 87%</span></div>
+      <div class="md3-scroll">
+        <h2 class="md3-h2">形状库</h2>
+        <p class="md3-lead">点任意形状 → 形变到下一个。35 个形状共享同一套点数，所以 clip-path 能连续插值。</p>
+
+        <div class="hero-wrap">
+          <div class="shape hero-shape" id="hero"></div>
+          <div class="hero-name" id="heroName">soft-burst</div>
+        </div>
+
+        <div class="sec-title">角半径 10 级</div>
+        <div class="radius-row" id="radiusRow"></div>
+
+        <div class="sec-title">35 shapes</div>
+        <div class="shape-grid" id="shapeGrid"></div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h2>组件要点</h2>
+      <ul>
+        <li><b>为什么能形变</b>：<code>tools/gen_shapes.py</code> 把每条贝塞尔按弧长重采样成 96 点、归一化到 0–100%。点数一致 + 坐标是百分比，浏览器就能在两个 <code>clip-path</code> 之间插值，也随盒子尺寸缩放。</li>
+        <li><b>曲线用弹簧 token</b>：<code>--spring-expressive-default-spatial</code>（damping .8 / stiffness 380，500ms），形变是几何属性 → spatial spring，允许过冲。</li>
+        <li><b>角半径 10 级</b>：none / 4 / 8 / 12 / 16 / <b>20</b> / 28 / <b>32</b> / <b>48</b> / full。粗体是 Expressive 新增的三档，full 从「组件尺寸的 50%」改成完全圆角。</li>
+        <li><b>嵌套圆角</b>：子级半径 = 父级半径 − padding（48−14=34），不要直接复用父级半径。</li>
+      </ul>
+      <h2>动手点</h2>
+      <ul>
+        <li>连点同一个形状看它一路形变：饼干 ↔ 花瓣 ↔ 爆裂之间没有跳变，因为点数对齐。</li>
+        <li>大图每 1.2s 自动换一个形状，观察「圆 → 尖锐」的张力变化。</li>
+      </ul>
+      <h2>刻意没做</h2>
+      <ul class="never">
+        <li>不把形状当语义用（不是「波形=进度」）；不给文字密集容器套异形；不用 SVG 图片代替 clip-path（那样无法插值）。</li>
+        <li>ClamShell 在参考路径集里缺失，用 Hexagon 占位并在 class 名上注明。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

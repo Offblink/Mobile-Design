@@ -1,0 +1,51 @@
+/* ============================================================
+   wavy-progress · M3 Expressive 进度指示器（波浪配置）
+   几何：振幅（中心↔波峰中心）/ 波长（相邻波峰距离）/ 整体高度
+        粗细 4dp 起（基线固定值，expressive 起可配）
+   颜色：活动 primary · 轨道 secondary-container · 停止点 primary
+   ============================================================ */
+
+.phone{background:var(--m3-surface)}
+.md3-status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:12px;font-weight:700;color:var(--m3-on-surface);z-index:30;pointer-events:none}
+.md3-scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 28px;scrollbar-width:none}
+.md3-scroll::-webkit-scrollbar{display:none}
+.md3-h2{font-size:1.375rem;line-height:1.75rem;font-weight:500;color:var(--m3-on-surface);margin-bottom:14px}
+
+.card{background:var(--m3-sc-low);border-radius:var(--shape-lg);padding:18px 18px 14px;margin-bottom:20px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;
+  font-size:.875rem;line-height:1.25rem;letter-spacing:.0071em;font-weight:500;color:var(--m3-on-surface)}
+.pct{font-family:Consolas,monospace;font-size:.75rem;color:var(--m3-on-surface-variant)}
+
+.sec{font-size:.6875rem;line-height:1rem;letter-spacing:.0455em;font-weight:700;color:var(--m3-on-surface-variant);
+  text-transform:uppercase;margin:18px 0 8px}
+.wave-slot{width:100%}
+.circ-wrap{display:flex;justify-content:center;padding:6px 0 2px}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  height:32px;padding:0 14px;border-radius:var(--shape-sm);border:1px solid var(--m3-outline);
+  background:transparent;color:var(--m3-on-surface);font-size:.75rem;font-weight:500;cursor:pointer;
+}
+.chip.on{background:var(--m3-secondary-container);border-color:transparent;color:var(--m3-on-secondary-container)}
+.chip.alt{border-style:dashed;color:var(--m3-tertiary)}
+.chip.alt.on{background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container);border-color:transparent}
+
+/* 波浪路径用 stroke 画：round 线帽让波峰不出现尖角 */
+svg.wavy{display:block;width:100%;overflow:visible}
+svg.wavy path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.track{stroke:var(--m3-secondary-container)}
+.active{stroke:var(--m3-primary)}
+.stop{fill:var(--m3-primary)}
+
+/* 不确定态：整条波沿着轨道跑，不是淡入淡出 */
+.ind-run{animation:waveRun 1.35s linear infinite}
+@keyframes waveRun{from{transform:translateX(0)}to{transform:translateX(var(--run, -140px))}}
+
+/* 环形不确定：整体旋转（顺时针为默认方向） */
+.circ-spin{transform-origin:50% 50%;animation:circSpin 1.4s linear infinite}
+@keyframes circSpin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .ind-run,.circ-spin{animation:none}
+}

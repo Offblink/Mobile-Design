@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>装载器 · mobile-design</title>
+<link rel="stylesheet" href="../../../shared/tokens.css">
+<link rel="stylesheet" href="../../../shared/frame.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-head">
+    <div class="tags"><span class="tag">android-m3</span><span class="tag alt">loading indicator · 新组件</span></div>
+    <h1>装载器（loading-indicator）</h1>
+    <p>M3 Expressive 用<b>形状形变</b>替掉圆形 spinner：7 个官方形状按序互变（soft-burst → 9 边饼干 → 五边形 → 胶囊 → 阳光 → 4 边饼干 → 椭圆），每个停 <b>650ms</b>，形变由一个 <code>Spring(200, 0.6)</code> 驱动；旋转是<b>常量 50° + 形变额外 90°</b>的双旋转叠加——所以它看起来是「一边转一边变形」，而不是匀速转圈。适用 200ms–5s 的短等待；超过 5s 该用进度指示器。</p>
+    <a class="home" href="../../../index.html">← 返回组件总览</a>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <div class="md3-status"><span>9:41</span><span>▮▮▮ ⌁ 87%</span></div>
+      <div class="md3-scroll">
+        <h2 class="md3-h2">加载中</h2>
+
+        <div class="card row-card">
+          <svg class="loader" viewBox="-1.25 -1.25 2.5 2.5" data-offset="0"><g><path fill="currentColor"/></g></svg>
+          <div>
+            <div class="t1">正在加载会话</div>
+            <div class="t2">形状形变 650ms/个 · 弹簧驱动的过冲</div>
+          </div>
+        </div>
+
+        <div class="sec">三个相位（同一时钟，错开 0 / 2 / 4 个形状）</div>
+        <div class="phase-row">
+          <div class="phase"><svg class="loader" viewBox="-1.25 -1.25 2.5 2.5" data-offset="0"><g><path fill="currentColor"/></g></svg><span>offset 0</span></div>
+          <div class="phase"><svg class="loader" viewBox="-1.25 -1.25 2.5 2.5" data-offset="2"><g><path fill="currentColor"/></g></svg><span>offset 2</span></div>
+          <div class="phase"><svg class="loader" viewBox="-1.25 -1.25 2.5 2.5" data-offset="4"><g><path fill="currentColor"/></g></svg><span>offset 4</span></div>
+        </div>
+
+        <div class="sec">尺寸 24 / 48 / 96</div>
+        <div class="size-row">
+          <svg class="loader s24" viewBox="-1.25 -1.25 2.5 2.5" data-offset="1"><g><path fill="currentColor"/></g></svg>
+          <svg class="loader s48" viewBox="-1.25 -1.25 2.5 2.5" data-offset="3"><g><path fill="currentColor"/></g></svg>
+          <svg class="loader s96" viewBox="-1.25 -1.25 2.5 2.5" data-offset="5"><g><path fill="currentColor"/></g></svg>
+        </div>
+
+        <div class="sec">放进按钮（用 flat，波浪/异形在小尺寸看不见）</div>
+        <button class="big-btn"><svg class="loader s24" viewBox="-1.25 -1.25 2.5 2.5" data-offset="2"><g><path fill="currentColor"/></g></svg>保存中</button>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h2>组件要点</h2>
+      <ul>
+        <li><b>7 形状固定序列</b>：soft-burst → cookie-9 → pentagon → pill → sunny → cookie-4 → oval。序列本身是官方 animator 的常量，不要自行改顺序。</li>
+        <li><b>形变 = 弹簧，不是 tween</b>：每个形状 650ms，形变由 <code>damping .6 / stiffness 200</code> 的弹簧驱动，过冲是故意的——这就是 expressive 的“弹性”来源。</li>
+        <li><b>双旋转</b>：<code>rotation = 140° × 已完成形变数 + 50° × 当前进度 + 90° × 弹簧位移</code>，三者叠加后取模 360。</li>
+        <li><b>等点数插值</b>：每个形状按弧长重采样成 180 点，逐点线性插值；点数不一致会看到形变“游走”而不是“变形”。</li>
+        <li><b>时长选择</b>：&lt;200ms 不要指示器；200ms–5s 用装载器；&gt;5s 用进度指示器。</li>
+      </ul>
+      <h2>动手点</h2>
+      <ul>
+        <li>盯 96 那个大装载器：胶囊 → 阳光那一步会明显“炸开”，是 spring 过冲。</li>
+        <li>三个相位说明它们是同一时钟的不同切片，不是三个独立动画。</li>
+      </ul>
+      <h2>刻意没做</h2>
+      <ul class="never">
+        <li>不用 CSS 圆环旋转冒充（那就退回基线 M3 了）；不在同屏放多个不同尺寸的装载器表达同一进程；不给小按钮塞异形（看不见，用 flat）。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>波浪进度 · mobile-design</title>
+<link rel="stylesheet" href="../../../shared/tokens.css">
+<link rel="stylesheet" href="../../../shared/frame.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-head">
+    <div class="tags"><span class="tag">android-m3</span><span class="tag alt">wavy progress · expressive 配置</span></div>
+    <h1>波浪进度条（wavy-progress）</h1>
+    <p>M3 Expressive 给进度指示器加了两项配置：<b>可调轨道粗细</b>与<b>波浪形状</b>。波浪的几何由三件事定义——振幅（静止中心到波峰中心的距离）、波长（相邻波峰的距离）、整体高度；<b>波浪会让组件的整体高度变大</b>，所以小尺寸按钮里要用 flat。这里三种粗细 × 线性/环形 × 确定/不确定全部可切。</p>
+    <a class="home" href="../../../index.html">← 返回组件总览</a>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <div class="md3-status"><span>9:41</span><span>▮▮▮ ⌁ 87%</span></div>
+      <div class="md3-scroll">
+        <h2 class="md3-h2">上传</h2>
+
+        <div class="card">
+          <div class="row"><span>正在上传 3 个文件</span><span class="pct" id="pct">62%</span></div>
+          <div class="wave-slot" id="detSlot"></div>
+        </div>
+
+        <div class="sec">不确定进度 · 线性</div>
+        <div class="wave-slot" id="indSlot"></div>
+
+        <div class="sec">不确定进度 · 环形</div>
+        <div class="circ-wrap"><div id="circSlot"></div></div>
+
+        <div class="sec">轨道粗细（4 / 8 / 12dp）</div>
+        <div class="chips" id="thickChips">
+          <button class="chip on" data-thick="4">4dp</button>
+          <button class="chip" data-thick="8">8dp</button>
+          <button class="chip" data-thick="12">12dp</button>
+          <button class="chip alt" id="flat">切 flat</button>
+        </div>
+
+        <div class="sec">确定性 + 停止指示点（4dp）</div>
+        <div class="wave-slot" id="det2Slot"></div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h2>组件要点</h2>
+      <ul>
+        <li><b>波浪只能 expressive</b>：基线 M3 只有 flat；wavy 是 expressive 才有的配置，且“波浪让整体高度变大”是规格原话——所以容器高度要跟着振幅涨。</li>
+        <li><b>停止指示点</b>：仅<b>线性 + 确定</b>用，4dp 圆点标在轨道末端；轨迹与容器对比度低于 3:1 时是必须项。不确定态与环形不用。</li>
+        <li><b>颜色角色</b>：活动指示器 primary、轨道 secondary-container、停止点 primary。</li>
+        <li><b>同一进程一个变体</b>：一个流程里要么都用环形、要么都用线性，不能混着教育用户。</li>
+      </ul>
+      <h2>动手点</h2>
+      <ul>
+        <li>切 4 / 8 / 12：波长与振幅跟着重算，不是简单地把线加粗。</li>
+        <li>点「切 flat」：同一条路径退化成直线，用来对比“波浪让人不觉得进程是静止的”。</li>
+        <li>看卡片的百分比循环 0→100：确定态用 clip 宽度揭示，不是重画路径。</li>
+      </ul>
+      <h2>刻意没做</h2>
+      <ul class="never">
+        <li>不在小于 40dp 的元素里放线性指示器；不给不确定态加停止点；不用波浪给 5 秒内的短等待（那是 loading indicator 的活）。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

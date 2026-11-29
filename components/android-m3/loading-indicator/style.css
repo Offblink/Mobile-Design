@@ -1,0 +1,42 @@
+/* ============================================================
+   loading-indicator · M3 Expressive 形状形变装载器
+   7 形状序列 · 650ms/个 · Spring(200, .6) 形变 · 双旋转
+   ============================================================ */
+
+.phone{background:var(--m3-surface)}
+.md3-status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:12px;font-weight:700;color:var(--m3-on-surface);z-index:30;pointer-events:none}
+.md3-scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 28px;scrollbar-width:none}
+.md3-scroll::-webkit-scrollbar{display:none}
+.md3-h2{font-size:1.375rem;line-height:1.75rem;font-weight:500;color:var(--m3-on-surface);margin-bottom:16px}
+
+/* 装载器本体：形状靠 path d 逐帧更新，颜色用 currentColor 继承 */
+.loader{display:block;width:48px;height:48px;color:var(--m3-primary);flex:none}
+.loader path{fill:currentColor}
+.loader.s24{width:24px;height:24px}
+.loader.s48{width:48px;height:48px}
+.loader.s96{width:96px;height:96px}
+
+.card{background:var(--m3-sc-low);border-radius:var(--shape-xl);padding:18px}
+.row-card{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.t1{font-size:1rem;line-height:1.5rem;font-weight:500;color:var(--m3-on-surface)}
+.t2{font-size:.75rem;line-height:1rem;letter-spacing:.0417em;color:var(--m3-on-surface-variant);margin-top:2px}
+
+.sec{font-size:.6875rem;line-height:1rem;letter-spacing:.0455em;font-weight:700;color:var(--m3-on-surface-variant);
+  text-transform:uppercase;margin:20px 0 10px}
+
+.phase-row{display:flex;justify-content:space-between;gap:10px;padding:4px 6px}
+.phase{display:flex;flex-direction:column;align-items:center;gap:6px}
+.phase span{font-size:9px;font-family:Consolas,monospace;color:var(--m3-on-surface-variant)}
+
+.size-row{display:flex;align-items:center;justify-content:space-around;padding:8px 0 4px}
+
+.big-btn{
+  width:100%;height:56px;margin-top:6px;border:0;border-radius:var(--shape-full);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--m3-primary);color:var(--m3-on-primary);
+  font-size:.875rem;line-height:1.25rem;letter-spacing:.0071em;font-weight:700;
+  transition:background var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur);
+}
+.big-btn .loader{color:var(--m3-on-primary)}
+.big-btn:active{background:#5A468F}

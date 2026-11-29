@@ -1,0 +1,94 @@
+/* ============================================================
+   toolbar · M3 Expressive 工具条
+   规格：docked（满宽直角）/ floating（全圆角带高度，横竖两向）
+        默认 64dp 高 · 最小外边距 16dp（垂直浮动 24dp）· 项间默认 32dp
+        容器无交互，交互全在 icon button 上
+   ============================================================ */
+
+.phone{background:var(--m3-surface)}
+.md3-status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:12px;font-weight:700;color:var(--m3-on-surface);z-index:30;pointer-events:none}
+.content{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 120px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.md3-h2{font-size:1.375rem;line-height:1.75rem;font-weight:500;color:var(--m3-on-surface);margin-bottom:12px}
+.md3-body{font-size:.875rem;line-height:1.65;color:var(--m3-on-surface-variant);margin-bottom:12px}
+
+/* 模式切换 chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{
+  height:32px;padding:0 14px;border-radius:var(--shape-sm);border:1px solid var(--m3-outline);
+  background:transparent;color:var(--m3-on-surface);font-size:.75rem;font-weight:500;cursor:pointer;
+  transition:background var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur),
+             border-color var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur);
+}
+.chip.on{background:var(--m3-secondary-container);border-color:transparent;color:var(--m3-on-secondary-container)}
+.chip.alt{border-style:dashed;color:var(--m3-tertiary)}
+.chip.alt.on{background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container);border-color:transparent}
+
+.media{height:150px;border-radius:var(--shape-lg);margin-bottom:12px;
+  background:linear-gradient(135deg,var(--m3-primary-container),var(--m3-secondary-container))}
+.media.short{height:96px}
+
+/* ---------- 容器 ---------- */
+.toolbar{
+  position:absolute;display:flex;align-items:center;background:var(--m3-sc);
+  --tb-bg:var(--m3-sc);--tb-fill:var(--m3-primary);--tb-on-fill:var(--m3-on-primary);
+  transition:background var(--spring-expressive-default-effects) var(--spring-expressive-default-effects-dur);
+}
+.toolbar.vibrant{background:var(--m3-primary-container)}
+
+/* 浮动：全圆角、64dp、16dp 外边距、默认有高度 */
+.toolbar.floating{
+  left:16px;right:16px;bottom:16px;height:64px;padding:0 12px;gap:14px;
+  justify-content:flex-start;border-radius:var(--shape-full);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+  transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none;
+  transition:transform var(--spring-expressive-default-spatial) var(--spring-expressive-default-spatial-dur),
+             opacity var(--spring-expressive-default-effects) var(--spring-expressive-default-effects-dur);
+}
+/* 停靠：满宽、直角、16dp 内边距 */
+.toolbar.docked{
+  left:0;right:0;bottom:0;height:64px;padding:0 16px;gap:16px;
+  border-radius:0;box-shadow:none;
+  transform:translateY(100%);opacity:0;pointer-events:none;
+  transition:transform var(--spring-expressive-default-spatial) var(--spring-expressive-default-spatial-dur),
+             opacity var(--spring-expressive-default-effects) var(--spring-expressive-default-effects-dur);
+}
+/* 垂直浮动：右侧、24dp 外边距、64dp 宽 */
+.toolbar.vertical{
+  right:24px;bottom:96px;width:64px;flex-direction:column;padding:12px 0;gap:14px;
+  border-radius:var(--shape-full);box-shadow:0 8px 24px rgba(0,0,0,.16);
+  transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none;
+  transition:transform var(--spring-expressive-default-spatial) var(--spring-expressive-default-spatial-dur),
+             opacity var(--spring-expressive-default-effects) var(--spring-expressive-default-effects-dur);
+}
+/* 显示哪个由 .screen[data-mode] 决定 */
+.screen[data-mode="floating"] .toolbar.floating,
+.screen[data-mode="docked"]  .toolbar.docked,
+.screen[data-mode="vertical"] .toolbar.vertical{transform:none;opacity:1;pointer-events:auto}
+
+.tb-div{width:1px;align-self:stretch;margin:14px 4px;background:var(--m3-outline-variant);flex:none}
+.docked-title{flex:1;font-size:1rem;line-height:1.5rem;font-weight:500;color:var(--m3-on-surface);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- icon button：容器里唯一的交互体 ---------- */
+.ibtn{
+  width:48px;height:48px;flex:none;border:0;border-radius:var(--shape-full);cursor:pointer;
+  display:grid;place-items:center;background:transparent;color:var(--m3-on-surface-variant);
+  transition:background var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur),
+             color var(--spring-expressive-fast-effects) var(--spring-expressive-fast-effects-dur),
+             border-radius var(--spring-expressive-fast-spatial) var(--spring-expressive-fast-spatial-dur);
+}
+.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ibtn:hover{background:rgba(29,27,32,.08)}
+.ibtn:active{background:rgba(29,27,32,.12);border-radius:var(--shape-md)}
+.ibtn:focus-visible{outline:2px solid var(--m3-primary);outline-offset:2px}
+
+/* tonal 选中态：secondary-container，且形状变方（M3 按钮按下/选中更方） */
+.ibtn.tonal.on{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);border-radius:var(--shape-md)}
+/* filled：给单个动作加权 */
+.ibtn.filled{background:var(--m3-primary);color:var(--m3-on-primary)}
+.ibtn.filled:hover{background:#5A468F}
+.toolbar.vibrant .ibtn.filled{background:var(--m3-primary);color:var(--m3-on-primary)}
+.toolbar.vibrant .ibtn.tonal.on{background:var(--m3-sc);color:var(--m3-on-surface)}
+.toolbar.vibrant .ibtn{color:var(--m3-on-primary-container)}

@@ -1,0 +1,90 @@
+/* ============================================================
+   split-button · M3 Expressive 分离按钮
+   规格：主按钮 + 尾部菜单按钮，缝 2dp，内侧角按尺寸分档
+        （XS/S/M 4dp · L 8dp · XL 12dp）；旋转用 standard 动效方案。
+   ============================================================ */
+
+.phone{background:var(--m3-surface)}
+.md3-status{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 20px;font-size:12px;font-weight:700;color:var(--m3-on-surface);z-index:30;pointer-events:none}
+.md3-scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 28px;scrollbar-width:none}
+.md3-scroll::-webkit-scrollbar{display:none}
+
+.md3-h2{font-size:1.375rem;line-height:1.75rem;font-weight:500;color:var(--m3-on-surface);margin-bottom:14px}
+.md3-card{background:var(--m3-sc-low);border-radius:var(--shape-xl);padding:16px 18px;margin-bottom:26px}
+.md3-row{display:flex;align-items:center;gap:12px}
+.md3-ava{width:40px;height:40px;border-radius:var(--shape-full);flex:none;
+  background:linear-gradient(135deg,var(--m3-primary),var(--m3-tertiary))}
+.md3-t1{font-size:1rem;line-height:1.5rem;font-weight:500;color:var(--m3-on-surface)}
+.md3-t2{font-size:.75rem;line-height:1rem;letter-spacing:.0417em;color:var(--m3-on-surface-variant)}
+.md3-body{font-size:.875rem;line-height:1.6;color:var(--m3-on-surface-variant);margin-top:12px}
+
+/* ---------- 分离按钮本体 ---------- */
+.split-wrap{position:relative;display:flex;justify-content:center;margin-bottom:34px}
+.split{display:flex;align-items:stretch;filter:drop-shadow(0 2px 6px rgba(103,80,164,.22))}
+
+/* 主按钮：左外角 full、右内侧角 4dp —— 四角必须独立写 */
+.split-lead{
+  height:56px;padding:0 20px 0 18px;border:0;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  background:var(--m3-primary);color:var(--m3-on-primary);
+  border-radius:var(--shape-full) 4px 4px var(--shape-full);
+  font-size:.875rem;line-height:1.25rem;letter-spacing:.0071em;font-weight:700;
+  transition:border-radius var(--spring-standard-fast-spatial) var(--spring-standard-fast-spatial-dur),
+             background var(--spring-standard-fast-effects) var(--spring-standard-fast-effects-dur);
+}
+.split-lead:hover{background:#5A468F}
+.split-lead:active{border-radius:var(--shape-full) 2px 2px var(--shape-full)}
+
+/* 尾部按钮：左内侧角 4dp、右外角 full；图标向内旋转 */
+.split-gap{width:2px;flex:none;background:var(--m3-surface)}
+.split-trail{
+  width:52px;border:0;cursor:pointer;display:grid;place-items:center;
+  background:var(--m3-primary);color:var(--m3-on-primary);
+  border-radius:4px var(--shape-full) var(--shape-full) 4px;
+  transition:border-radius var(--spring-standard-fast-spatial) var(--spring-standard-fast-spatial-dur),
+             background var(--spring-standard-fast-effects) var(--spring-standard-fast-effects-dur);
+}
+.split-trail:hover{background:#5A468F}
+.split-trail:active{border-radius:2px var(--shape-full) var(--shape-full) 2px}
+.split-trail svg{
+  transform-origin:50% 50%;
+  /* 规格：旋转用 standard 方案（不是 expressive），所以几乎没有回弹 */
+  transition:transform var(--spring-standard-fast-spatial) var(--spring-standard-fast-spatial-dur);
+}
+.split.open .split-trail{background:var(--m3-on-primary-container);color:var(--m3-primary-container);border-radius:4px var(--shape-full) var(--shape-full) 4px}
+.split.open .split-trail svg{transform:rotate(180deg)}
+
+/* ---------- 菜单：距按钮 4dp、对齐尾部按钮 ---------- */
+.split-menu{
+  position:absolute;top:calc(100% + 4px);right:0;min-width:196px;
+  background:var(--m3-sc-high);border-radius:var(--shape-xs);padding:6px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+  transform-origin:top right;transform:scale(.86);opacity:0;pointer-events:none;
+  transition:transform var(--spring-standard-fast-spatial) var(--spring-standard-fast-spatial-dur),
+             opacity var(--spring-standard-fast-effects) var(--spring-standard-fast-effects-dur);
+}
+.split.open + .split-menu, .split-menu.open{transform:scale(1);opacity:1;pointer-events:auto}
+.split-item{
+  width:100%;display:flex;align-items:center;gap:12px;padding:0 14px;height:48px;
+  border:0;background:transparent;border-radius:var(--shape-xs);cursor:pointer;
+  font-size:.875rem;line-height:1.25rem;letter-spacing:.0071em;font-weight:500;color:var(--m3-on-surface);
+  transition:background var(--spring-standard-fast-effects) var(--spring-standard-fast-effects-dur);
+}
+.split-item:hover{background:rgba(29,27,32,.08)}
+.split-item:active{background:rgba(29,27,32,.12)}
+
+/* ---------- 尺寸档：只改高度/内外侧角档位 ---------- */
+.sec{font-size:.6875rem;line-height:1rem;letter-spacing:.0455em;font-weight:700;
+  color:var(--m3-on-surface-variant);text-transform:uppercase;margin-bottom:10px}
+.sizes{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.size-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.split.mini{display:flex;align-items:stretch;--inner:4px}
+.mini-lead,.mini-trail{
+  height:var(--h);display:flex;align-items:center;background:var(--m3-secondary-container);
+  color:var(--m3-on-secondary-container);font-size:11px;font-weight:600;cursor:default;
+}
+.mini-lead{padding:0 var(--pad);border-radius:var(--shape-full) var(--inner) var(--inner) var(--shape-full)}
+.mini-trail{padding:0 8px;border-radius:var(--inner) var(--shape-full) var(--shape-full) var(--inner)}
+.split.mini[style*="96px"]{--inner:8px}
+.cap{font-size:9px;font-family:Consolas,monospace;color:var(--m3-on-surface-variant)}
