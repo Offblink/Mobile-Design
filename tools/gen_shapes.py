@@ -260,18 +260,21 @@ def _norm(vx, vy):
 
 
 def _corner(v, prev, nxt, radius):
-    """把一个顶点换成圆弧：返回 (p1, cp1, cp2, p2)，圆弧用三次贝塞尔近似。
+    """把一个顶点换成圆弧：返回 (p1, [cubic...], p2)。
 
     圆角半径按 Compose 语义取「到相邻顶点距离的比例」，于是切点距离
     d = radius * min(|v-prev|, |v-nxt|)，弧半径 R = d * tan(θ/2)，
     θ 是该顶点的内角。smoothing=0 时 Compose 走的就是这段圆弧。
+
+    弧按 ≤90° 拆段：单段三次贝塞尔在 165° 这种大弧上会偏 1% 半径
+    （ClamShell 有 4 个这样的尖角），拆开后误差降到 0.03% 量级。
     """
     upx, upy = _norm(prev[0] - v[0], prev[1] - v[1])
     unx, uny = _norm(nxt[0] - v[0], nxt[1] - v[1])
     d = radius * min(math.hypot(prev[0] - v[0], prev[1] - v[1]),
                      math.hypot(nxt[0] - v[0], nxt[1] - v[1]))
     if d <= 0:
-        return (v, v, v, v)
+        return (v, [], v)
 
     p1 = (v[0] + upx * d, v[1] + upy * d)
     p2 = (v[0] + unx * d, v[1] + uny * d)
@@ -279,42 +282,49 @@ def _corner(v, prev, nxt, radius):
     dot = max(-1.0, min(1.0, upx * unx + upy * uny))
     theta = math.acos(dot)                      # 内角
     if theta > math.pi - 1e-3:                  # 共线，退化成直线
-        return (v, v, v, v)
+        return (v, [], v)
 
     bx, by = _norm(upx + unx, upy + uny)         # 角平分线
     R = d * math.tan(theta / 2)
     c = (v[0] + bx * (R / math.sin(theta / 2)), v[1] + by * (R / math.sin(theta / 2)))
 
-    sweep = math.pi - theta
-    k = 4.0 / 3.0 * math.tan(sweep / 4.0) * R
+    a0 = math.atan2(p1[1] - c[1], p1[0] - c[0])
+    a1 = math.atan2(p2[1] - c[1], p2[0] - c[0])
+    da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+    if abs(da) < 1e-9:
+        return (p1, [], p2)
 
-    def tangent(p, toward):
-        qx, qy = p[0] - c[0], p[1] - c[1]
-        tx, ty = _norm(-qy, qx)
-        if tx * (toward[0] - p[0]) + ty * (toward[1] - p[1]) < 0:
-            tx, ty = -tx, -ty
-        return tx, ty
+    n = max(1, int(math.ceil(abs(da) / (math.pi / 2) - 1e-9)))
+    step = da / n
+    # k 必须是正的弧长量：方向只由 copysign(step) 承担（step 为负时 tan 也会变号）
+    k = 4.0 / 3.0 * math.tan(abs(step) / 4.0) * R
 
-    t1x, t1y = tangent(p1, p2)
-    t2x, t2y = tangent(p2, p1)
-    cp1 = (p1[0] + t1x * k, p1[1] + t1y * k)
-    cp2 = (p2[0] + t2x * k, p2[1] + t2y * k)
-    return (p1, cp1, cp2, p2)
+    segs = []
+    for i in range(n):
+        s0, s1 = a0 + step * i, a0 + step * (i + 1)
+        q0 = (c[0] + R * math.cos(s0), c[1] + R * math.sin(s0))
+        q1 = (c[0] + R * math.cos(s1), c[1] + R * math.sin(s1))
+        cp1 = (q0[0] - math.sin(s0) * k * math.copysign(1, step),
+               q0[1] + math.cos(s0) * k * math.copysign(1, step))
+        cp2 = (q1[0] + math.sin(s1) * k * math.copysign(1, step),
+               q1[1] - math.cos(s1) * k * math.copysign(1, step))
+        segs.append((cp1, cp2, q1))
+    return (p1, segs, p2)
 
 
 def _rounded_polygon_path(vertices):
-    """顶点+半径 → SVG path（每个圆角一段 C），坐标保持 Compose 的任意尺度。"""
+    """顶点+半径 → SVG path（每个圆角若干段 C），坐标保持 Compose 的任意尺度。"""
     corners = [
         _corner(vertices[i][0], vertices[i - 1][0], vertices[(i + 1) % len(vertices)][0], vertices[i][1])
         for i in range(len(vertices))
     ]
-    d = "M%.4f %.4f" % corners[0][3]
+    d = "M%.4f %.4f" % corners[0][2]
     for i in range(1, len(corners) + 1):
-        p1, cp1, cp2, p2 = corners[i % len(corners)]
+        p1, segs, p2 = corners[i % len(corners)]
         d += "L%.4f %.4f" % p1
-        if cp1 != p1 or cp2 != p2:
-            d += "C%.4f %.4f %.4f %.4f %.4f %.4f" % (cp1[0], cp1[1], cp2[0], cp2[1], p2[0], p2[1])
-        else:
+        for cp1, cp2, end in segs:
+            d += "C%.4f %.4f %.4f %.4f %.4f %.4f" % (cp1[0], cp1[1], cp2[0], cp2[1], end[0], end[1])
+        if not segs:
             d += "L%.4f %.4f" % p2
     return d + "Z"
 
