@@ -10,9 +10,13 @@ M3 Expressive 的 35 个形状官方只给了 Figma Design Kit 与 Compose 的
 等点数是关键：所有形状都是 POINTS 个点，浏览器才能在两个形状之间直接插值
 `clip-path` —— 形状形变（shape morph）于是变成一条 CSS transition。
 
-数据来源：matraic/m3e (MIT) `packages/web/src/shape/ShapePolygon.ts` 的
-SVG 路径（400×400 viewBox），采样/归一化思路同其 `generateClipPaths`。
-官方 35 形状里的 ClamShell 在该数据集中缺路径，这里以 Hexagon 占位并标注。
+数据来源：
+  - 大部分形状：matraic/m3e (MIT) `packages/web/src/shape/ShapePolygon.ts` 的
+    SVG 路径（400×400 viewBox），采样/归一化思路同其 `generateClipPaths`。
+  - ClamShell：该数据集中缺路径，改从 androidx 的 MaterialShapes.clamShell()
+    （androidx/androidx，Apache-2.0）复刻——它不是 SVG 资源，而是 3 个点 +
+    镜像重复的 RoundedPolygon，见下方 COMPOSE_SHAPES。
+  - Hexagon 不在官方 35 形状清单里，是 m3e 数据集自带的额外形状。
 
 用法：
     python tools/gen_shapes.py            # 写 shared/shapes.css
@@ -21,6 +25,7 @@ SVG 路径（400×400 viewBox），采样/归一化思路同其 `generateClipPat
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -148,8 +153,8 @@ def polygon(pts):
 CN = {
     "circle": "圆形", "square": "方形", "slanted": "斜切", "arch": "拱形",
     "fan": "扇形", "arrow": "箭头", "semicircle": "半圆", "oval": "椭圆",
-    "pill": "胶囊", "triangle": "三角", "diamond": "菱形", "hexagon": "六边形（替 ClamShell）",
-    "pentagon": "五边形", "gem": "宝石", "sunny": "阳光", "very-sunny": "烈日",
+    "pill": "胶囊", "triangle": "三角", "diamond": "菱形", "hexagon": "六边形（非官方清单）",
+    "clam-shell": "贝壳", "pentagon": "五边形", "gem": "宝石", "sunny": "阳光", "very-sunny": "烈日",
     "4-sided-cookie": "四边饼干", "6-sided-cookie": "六边饼干", "7-sided-cookie": "七边饼干",
     "9-sided-cookie": "九边饼干", "12-sided-cookie": "十二边饼干",
     "4-leaf-clover": "四叶草", "8-leaf-clover": "八叶草", "ghost-ish": "幽灵",
@@ -171,7 +176,7 @@ SLUG = {
 }
 
 HEADER = """/* ============================================================
-   mobile-design · M3 Expressive 形状库（35 shapes）
+   mobile-design · M3 Expressive 形状库（35 官方 + hexagon）
    由 tools/gen_shapes.py 生成，不要手改。
 
    官方状态：35 形状只随 Figma Design Kit 与 Compose `MaterialShapes` 发布，
@@ -196,8 +201,130 @@ HEADER = """/* ============================================================
 """
 
 
+# ---------------------------------------------------------------------------
+# Compose 程序化形状
+# ---------------------------------------------------------------------------
+# ClamShell 在 androidx 里不是一个 SVG 资源：它是 MaterialShapes.clamShell()
+# 用 3 个点 + 镜像重复（reps=2）拼出的 RoundedPolygon，圆角由每个点的
+# CornerRounding(radius) 给（半径 = 到相邻顶点距离的比例；smoothing=0 时是圆弧）。
+# 来源：androidx/androidx compose/material3/MaterialShapes.kt（Apache-2.0）。
+# 下面按 doRepeat 的语义复刻顶点，再把每个圆角换成圆弧的三次贝塞尔近似，
+# 之后走与其余形状完全相同的采样管线。
+COMPOSE_SHAPES = {
+    "clam-shell": {
+        "points": [(0.171, 0.841, 0.159), (-0.020, 0.500, 0.140), (0.170, 0.159, 0.159)],
+        "reps": 2,
+        "mirroring": True,
+        "center": (0.5, 0.5),
+    },
+}
+
+
+def _do_repeat(points, reps, center, mirroring):
+    """复刻 MaterialShapes.doRepeat：镜像时按 360/(reps*2) 分段镜像排列。"""
+    cx, cy = center
+    if not mirroring:
+        out = []
+        for k in range(reps):
+            rot = 2 * math.pi * k / reps
+            for (x, y, r) in points:
+                dx, dy = x - cx, y - cy
+                out.append((
+                    (cx + dx * math.cos(rot) - dy * math.sin(rot),
+                     cy + dx * math.sin(rot) + dy * math.cos(rot)),
+                    r,
+                ))
+        return out
+
+    angles = [math.degrees(math.atan2(y - cy, x - cx)) for (x, y, _) in points]
+    dists = [math.hypot(x - cx, y - cy) for (x, y, _) in points]
+    actual = reps * 2
+    section = 360.0 / actual
+    out = []
+    for it in range(actual):
+        for index in range(len(points)):
+            i = index if it % 2 == 0 else len(points) - 1 - index
+            if i > 0 or it % 2 == 0:
+                a = section * it + (angles[i] if it % 2 == 0 else section - angles[i] + 2 * angles[0])
+                rad = math.radians(a)
+                out.append((
+                    (cx + math.cos(rad) * dists[i], cy + math.sin(rad) * dists[i]),
+                    points[i][2],
+                ))
+    return out
+
+
+def _norm(vx, vy):
+    m = math.hypot(vx, vy) or 1.0
+    return vx / m, vy / m
+
+
+def _corner(v, prev, nxt, radius):
+    """把一个顶点换成圆弧：返回 (p1, cp1, cp2, p2)，圆弧用三次贝塞尔近似。
+
+    圆角半径按 Compose 语义取「到相邻顶点距离的比例」，于是切点距离
+    d = radius * min(|v-prev|, |v-nxt|)，弧半径 R = d * tan(θ/2)，
+    θ 是该顶点的内角。smoothing=0 时 Compose 走的就是这段圆弧。
+    """
+    upx, upy = _norm(prev[0] - v[0], prev[1] - v[1])
+    unx, uny = _norm(nxt[0] - v[0], nxt[1] - v[1])
+    d = radius * min(math.hypot(prev[0] - v[0], prev[1] - v[1]),
+                     math.hypot(nxt[0] - v[0], nxt[1] - v[1]))
+    if d <= 0:
+        return (v, v, v, v)
+
+    p1 = (v[0] + upx * d, v[1] + upy * d)
+    p2 = (v[0] + unx * d, v[1] + uny * d)
+
+    dot = max(-1.0, min(1.0, upx * unx + upy * uny))
+    theta = math.acos(dot)                      # 内角
+    if theta > math.pi - 1e-3:                  # 共线，退化成直线
+        return (v, v, v, v)
+
+    bx, by = _norm(upx + unx, upy + uny)         # 角平分线
+    R = d * math.tan(theta / 2)
+    c = (v[0] + bx * (R / math.sin(theta / 2)), v[1] + by * (R / math.sin(theta / 2)))
+
+    sweep = math.pi - theta
+    k = 4.0 / 3.0 * math.tan(sweep / 4.0) * R
+
+    def tangent(p, toward):
+        qx, qy = p[0] - c[0], p[1] - c[1]
+        tx, ty = _norm(-qy, qx)
+        if tx * (toward[0] - p[0]) + ty * (toward[1] - p[1]) < 0:
+            tx, ty = -tx, -ty
+        return tx, ty
+
+    t1x, t1y = tangent(p1, p2)
+    t2x, t2y = tangent(p2, p1)
+    cp1 = (p1[0] + t1x * k, p1[1] + t1y * k)
+    cp2 = (p2[0] + t2x * k, p2[1] + t2y * k)
+    return (p1, cp1, cp2, p2)
+
+
+def _rounded_polygon_path(vertices):
+    """顶点+半径 → SVG path（每个圆角一段 C），坐标保持 Compose 的任意尺度。"""
+    corners = [
+        _corner(vertices[i][0], vertices[i - 1][0], vertices[(i + 1) % len(vertices)][0], vertices[i][1])
+        for i in range(len(vertices))
+    ]
+    d = "M%.4f %.4f" % corners[0][3]
+    for i in range(1, len(corners) + 1):
+        p1, cp1, cp2, p2 = corners[i % len(corners)]
+        d += "L%.4f %.4f" % p1
+        if cp1 != p1 or cp2 != p2:
+            d += "C%.4f %.4f %.4f %.4f %.4f %.4f" % (cp1[0], cp1[1], cp2[0], cp2[1], p2[0], p2[1])
+        else:
+            d += "L%.4f %.4f" % p2
+    return d + "Z"
+
+
 def build():
     data = json.loads(DATA.read_text(encoding="utf-8"))
+    # Compose 程序化形状（ClamShell）先转成 SVG 路径，再并入同一张表
+    for name, spec in COMPOSE_SHAPES.items():
+        verts = _do_repeat(spec["points"], spec["reps"], spec["center"], spec["mirroring"])
+        data[name] = _rounded_polygon_path(verts)
     parts = [HEADER.replace("{n}", str(POINTS))]
     for name, d in data.items():
         cls = "shape-" + SLUG.get(name, name)

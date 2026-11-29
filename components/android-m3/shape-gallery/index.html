@@ -31,7 +31,7 @@
         <div class="sec-title">角半径 10 级</div>
         <div class="radius-row" id="radiusRow"></div>
 
-        <div class="sec-title">35 shapes</div>
+        <div class="sec-title">35 shapes + hexagon</div>
         <div class="shape-grid" id="shapeGrid"></div>
       </div>
     </div></div>
@@ -51,7 +51,7 @@
       <h2>刻意没做</h2>
       <ul class="never">
         <li>不把形状当语义用（不是「波形=进度」）；不给文字密集容器套异形；不用 SVG 图片代替 clip-path（那样无法插值）。</li>
-        <li>ClamShell 在参考路径集里缺失，用 Hexagon 占位并在 class 名上注明。</li>
+        <li><b>ClamShell 是补出来的</b>：它在 m3e 的路径集里缺失，改从 androidx <code>MaterialShapes.clamShell()</code> 复刻——3 个点 + 镜像重复成 10 顶点，再按 <code>CornerRounding(0.159/0.140)</code> 把每个角换成圆弧。Hexagon 保留为额外形状（不在官方 35 清单里）。</li>
       </ul>
     </aside>
   </div>

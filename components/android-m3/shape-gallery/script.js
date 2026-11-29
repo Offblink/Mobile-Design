@@ -4,7 +4,7 @@
 
 var SHAPES = [
   'circle', 'square', 'slanted', 'arch', 'fan', 'arrow', 'semicircle', 'oval', 'pill',
-  'triangle', 'diamond', 'hexagon', 'pentagon', 'gem', 'sunny', 'very-sunny',
+  'triangle', 'diamond', 'clam-shell', 'hexagon', 'pentagon', 'gem', 'sunny', 'very-sunny',
   'cookie-4', 'cookie-6', 'cookie-7', 'cookie-9', 'cookie-12',
   'clover-4', 'clover-8', 'ghost', 'burst', 'soft-burst', 'boom', 'soft-boom',
   'flower', 'puffy', 'puffy-diamond', 'pixel-circle', 'pixel-triangle', 'bun', 'heart'

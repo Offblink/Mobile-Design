@@ -93,7 +93,7 @@ mobile-design/
 │   └── glass.css              # 玻璃基础类（Regular/Clear/35% 压暗/无障碍回退）
 ├── tools/
 │   ├── gen_shapes.py          # 形状 SVG 路径 → 等点数 clip-path（--check 校验一致性）
-│   ├── shape-paths.json       # 35 形状的官方贝塞尔路径（400×400）
+│   ├── shape-paths.json       # 34 个形状的贝塞尔路径（400×400；ClamShell 由 Compose 定义复刻）
 │   └── gen_springs.py         # damping+stiffness → CSS linear() 缓动串
 ├── components/
 │   ├── blinvo-design/<name>/  # index.html + style.css (+ script.js)
@@ -124,7 +124,7 @@ M3 Expressive 的 35 形状官方只随 **Figma Design Kit** 与 Compose `Materi
 - 百分比坐标 → 形状随盒子缩放，不锁死尺寸
 - 纯 CSS、`file://` 可用，无图片、无运行时依赖
 
-官方 35 个里 **ClamShell** 在参考路径集里缺失，暂以 `hexagon` 占位（class 名上注明）。
+官方 35 个里 **ClamShell** 在 m3e 的路径集里缺失（它压根不是 SVG 资源），改从 androidx 的 `MaterialShapes.clamShell()`（Apache-2.0）复刻：3 个顶点 + 镜像重复成 10 个顶点，再按 `CornerRounding(0.159 / 0.140)` 把每个圆角换成圆弧的三次贝塞尔。`hexagon` 保留为额外形状，它不在官方 35 清单里。
 
 ## 设计依据
 
