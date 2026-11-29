@@ -20,7 +20,9 @@
 .md3-body{font-size:.875rem;line-height:1.6;color:var(--m3-on-surface-variant);margin-top:12px}
 
 /* ---------- 分离按钮本体 ---------- */
-.split-wrap{position:relative;display:flex;justify-content:center;margin-bottom:34px}
+/* 菜单是弹出层：锚点包住按钮本身，菜单右对齐尾部按钮；padding-bottom 预留展开空间 */
+.split-wrap{display:flex;justify-content:center;padding:4px 0 190px}
+.split-anchor{position:relative;display:inline-flex;z-index:30}
 .split{display:flex;align-items:stretch;filter:drop-shadow(0 2px 6px rgba(103,80,164,.22))}
 
 /* 主按钮：左外角 full、右内侧角 4dp —— 四角必须独立写 */
@@ -57,7 +59,7 @@
 
 /* ---------- 菜单：距按钮 4dp、对齐尾部按钮 ---------- */
 .split-menu{
-  position:absolute;top:calc(100% + 4px);right:0;min-width:196px;
+  position:absolute;top:calc(100% + 4px);right:0;width:196px;z-index:40;
   background:var(--m3-sc-high);border-radius:var(--shape-xs);padding:6px;
   box-shadow:0 8px 24px rgba(0,0,0,.16);
   transform-origin:top right;transform:scale(.86);opacity:0;pointer-events:none;
@@ -76,9 +78,9 @@
 
 /* ---------- 尺寸档：只改高度/内外侧角档位 ---------- */
 .sec{font-size:.6875rem;line-height:1rem;letter-spacing:.0455em;font-weight:700;
-  color:var(--m3-on-surface-variant);text-transform:uppercase;margin-bottom:10px}
-.sizes{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
-.size-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+  color:var(--m3-on-surface-variant);text-transform:uppercase;margin:18px 0 10px}
+.sizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;align-items:end;margin-bottom:6px}
+.size-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .split.mini{display:flex;align-items:stretch;--inner:4px}
 .mini-lead,.mini-trail{
   height:var(--h);display:flex;align-items:center;background:var(--m3-secondary-container);
@@ -86,5 +88,4 @@
 }
 .mini-lead{padding:0 var(--pad);border-radius:var(--shape-full) var(--inner) var(--inner) var(--shape-full)}
 .mini-trail{padding:0 8px;border-radius:var(--inner) var(--shape-full) var(--shape-full) var(--inner)}
-.split.mini[style*="96px"]{--inner:8px}
 .cap{font-size:9px;font-family:Consolas,monospace;color:var(--m3-on-surface-variant)}
