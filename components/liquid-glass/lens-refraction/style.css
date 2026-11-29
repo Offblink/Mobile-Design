@@ -1,0 +1,33 @@
+/* ============================================================
+   lens-refraction · 液态玻璃的「液态」层
+   折射/色散/亮线都在 canvas 里逐像素算（CSS 弯不了背景），
+   这一层只负责舞台、标注与降级。
+   ============================================================ */
+
+.phone{background:#0d1017}
+.screen{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.overlay{position:absolute;inset:0;pointer-events:none;font-family:-apple-system,"SF Pro Text","Segoe UI","PingFang SC",sans-serif}
+.cap{
+  position:absolute;left:24px;right:24px;
+  font-size:10px;line-height:1.45;letter-spacing:.02em;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+.cap b{color:#fff;font-weight:700}
+.cap .num{font-family:Consolas,monospace;font-size:9.5px;color:rgba(255,255,255,.72)}
+.cap.small{font-size:9.5px}
+.hint{
+  position:absolute;left:24px;right:24px;bottom:26px;
+  font-size:10px;color:rgba(255,255,255,.55);text-align:center;
+}
+
+/* 无 canvas（老浏览器）时退回 CSS 玻璃，至少不是白屏 */
+.screen.no-canvas{background:
+  radial-gradient(120% 80% at 20% 0%, #2b3a67 0%, transparent 60%),
+  linear-gradient(160deg,#101a33,#1b1f2e 60%,#2a1f33)}
+.screen.no-canvas .overlay::after{
+  content:"此浏览器不支持 canvas，已退回纯 CSS 玻璃（无折射）";
+  position:absolute;left:24px;right:24px;top:44%;text-align:center;
+  font-size:11px;color:rgba(255,255,255,.8);
+}

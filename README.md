@@ -13,7 +13,7 @@
 - **Blinvo Design**：自家签名交互，不从任何现成设计语言借来——整页缩放转场，以及二维相册 / 一维列表两版涂抹多选。
 - **Material 3 Expressive**：弹簧物理（12 条 damping/stiffness token，采样成 CSS `linear()`）、35 个形状 + 形变、30 个 type style（含 emphasized）、10 级角半径、48 色角色、新组件（ButtonGroup、FAB menu、Split button、Toolbar、Wavy progress、Loading indicator、Expressive slider、形状形变装载器）。
 - **iOS 原生**：HIG 骨架——大标题、inset grouped 列表、内嵌分隔线、实心栏 + 发丝线、单一强调色。刻意**全程 0 个 `backdrop-filter`**。
-- **Liquid Glass**：两层纪律（玻璃只属于浮在内容上的控件层，内容层永远不透明）、Regular/Clear 变体、35% 压暗层、scroll-edge 渐隐带、滚动最小化 Tab 条、Reduce Transparency 不透明回退。
+- **Liquid Glass**：两层纪律（玻璃只属于浮在内容上的控件层，内容层永远不透明）、Regular/Clear 变体、35% 压暗层、scroll-edge 渐隐带、滚动最小化 Tab 条、Reduce Transparency 不透明回退，以及**真正的光学层**——SDF 折射、色散、边缘亮线。
 
 ## 快速开始
 
@@ -63,7 +63,7 @@ git clone <this-repo>
 | `tab-bar-solid` | 实心 Tab 栏（非玻璃的正确画法） |
 | `bottom-sheet` | 从触发处弹起的实心面板 + 纯色遮罩 |
 
-### `components/liquid-glass/` — 5 个
+### `components/liquid-glass/` — 6 个
 
 | 组件 | 说明 |
 |---|---|
@@ -72,6 +72,7 @@ git clone <this-repo>
 | `glass-fab` | 玻璃圆形操作钮 |
 | `clear-variant-bar` | 压在照片上的 Clear 玻璃 + 35% 压暗层 |
 | `scroll-edge` | 内容撞向玻璃条时的渐隐带 |
+| `lens-refraction` | **液态玻璃的光学层**：SDF 圆角矩形 + 逆幂斜剖面 → 边缘压缩环；RGB 三通道不同折射量 → 光谱边纹；双瓣角度亮线 → 镜面高光。canvas 逐像素复刻 AGSL 透镜管线 |
 
 ## Agent Skills（实现配方）
 
@@ -126,9 +127,25 @@ M3 Expressive 的 35 形状官方只随 **Figma Design Kit** 与 Compose `Materi
 
 官方 35 个里 **ClamShell** 在 m3e 的路径集里缺失（它压根不是 SVG 资源），改从 androidx 的 `MaterialShapes.clamShell()`（Apache-2.0）复刻：3 个顶点 + 镜像重复成 10 个顶点，再按 `CornerRounding(0.159 / 0.140)` 把每个圆角换成圆弧的三次贝塞尔。`hexagon` 保留为额外形状，它不在官方 35 清单里。
 
+## 液态玻璃的光学层从哪来
+
+`lens-refraction` 不是「加个 blur 再叠白色渐变」，而是把 iOS 26 液态玻璃真正弯曲背景的那一层按物理模型算出来的。公式与默认值取自 [QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)（MIT）v2 的 AGSL 透镜管线：
+
+| 环节 | 做法 |
+|---|---|
+| 形状 | 圆角矩形 SDF；覆盖率 `clamp(0.5 − d/1.5)` 做 1.5px 抗锯齿 |
+| 法线 | SDF 数值梯度归一化 |
+| 厚度剖面 | `t = clamp(−d/bevel, 0, 1)`；`falloff > 0` 时 `slope = ((1+4t)^−p − 5^−p)/(1 − 5^−p)`（`k = bevel/4`、`p = 2`），否则平方斜面 `(1−t)²` |
+| 折射 | `offset = n · (−1) · slope · refract`——沿法线**向内**采样，边缘是下方内容的压缩镜像（与 iOS 一致） |
+| 色散 | `R = c + off·(1 − 0.12·slope)`、`B = c + off·(1 + 0.12·slope)` |
+| 亮线 | `dot(N, −L)` 两道对称瓣、`pow 4.5`，2px 贴边线 + ≤6px 的 `pow 1.5` 辉光 |
+| 小控件 | `adaptiveLensScale`：`bevel ≤ 0.3×短边`、`refract ≤ 0.7×短边`（<110 再乘 `短边/110`）、亮线带 `≤ 0.05×短边` |
+
+**没搬的**：AGSL runtime shader 与 C++/NEON 模糊栈（Web 没有对应运行时）、双形状 smin 融合、按压液态凸起、陀螺仪光源（这里换成指针方向）。另外官方点名的坑也一并保留了：**折射只在高频背景上可见**，所以 demo 特意做了「同一套参数压在平滑渐变上」的对照。
+
 ## 设计依据
 
-设计规则与形状路径来自六个开源仓库，组件代码为原创实现：
+设计规则、形状路径与光学参数来自七个开源仓库，组件代码为原创实现：
 
 - [hamen/material-3-skill](https://github.com/hamen/material-3-skill)（MIT）— Material 3 token/组件/合规
 - [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill) — Apple HIG 与 Liquid Glass 规则
@@ -136,6 +153,7 @@ M3 Expressive 的 35 形状官方只随 **Figma Design Kit** 与 Compose `Materi
 - [lnkiai/m3e-canvas](https://github.com/lnkiai/m3e-canvas)（MIT，10.9k★）— loading indicator 的 7 形状形变模型与 Spring 积分器
 - [matraic/m3e](https://github.com/matraic/m3e)（MIT）— 35 形状的 SVG 路径与 spring→`linear()` 缓存策略
 - [abhixv/google-m3-expressive-design-skill](https://github.com/abhixv/google-m3-expressive-design-skill)（MIT）— 精确 token 表（damping/stiffness、type scale、split button 内侧角、slider 五档尺寸）
+- [QWEA0/Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)（MIT）— 液态玻璃的 SDF 折射/色散/亮线模型与默认参数（AGSL 管线公式）
 
 **Blinvo Design 不在上述来源里**——它不提取设计规则，而是把本机自有项目的交互原样移植成 Web：
 

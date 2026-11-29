@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>透镜折射 · mobile-design</title>
+<link rel="stylesheet" href="../../../shared/tokens.css">
+<link rel="stylesheet" href="../../../shared/frame.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="demo-head">
+    <div class="tags"><span class="tag">liquid-glass</span><span class="tag alt">SDF 折射 · 色散 · 边缘亮线</span></div>
+    <h1>透镜折射（lens-refraction）</h1>
+    <p>把 iOS 26 液态玻璃真正「液态」的那一层补上：<b>SDF 圆角矩形 + 逆幂斜剖面</b>做边缘压缩环，<b>R/G/B 三通道不同折射量</b>做光谱边纹，<b>双瓣边缘亮线</b>做镜面高光。参数与公式取自 <a href="https://github.com/QWEA0/Liquid-Glass-Android">QWEA0/Liquid-Glass-Android</a>（MIT）的 AGSL 透镜管线，这里用 Canvas 逐像素复刻——因为 CSS 的 <code>backdrop-filter</code> 只能模糊，没法把背景「弯折」。</p>
+    <a class="home" href="../../../index.html">← 返回组件总览</a>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen" id="screen">
+      <canvas id="stage"></canvas>
+      <div class="overlay">
+        <div class="cap" id="cap1"></div>
+        <div class="cap" id="cap2"></div>
+        <div class="cap small" id="cap3"></div>
+        <div class="hint">移动指针 → 光源方向跟着走（Android 版是陀螺仪）</div>
+      </div>
+    </div></div>
+    <aside class="notes">
+      <h2>组件要点</h2>
+      <ul>
+        <li><b>斜剖面是逆幂不是线性</b>：<code>slope = ((1+4t)^−p − 5^−p) / (1 − 5^−p)</code>，<code>k = bevel/4</code>、<code>p = falloff = 2</code>。贴边处 slope=1，到斜面末端归零——所以弯折几乎全压在最外几个像素，形成一条又细又密的压缩环，内侧只留一段缓慢回落的轻微放大尾巴。</li>
+        <li><b>折射是向内采样</b>（<code>refractDir = −1</code>，与 iOS 一致）：边缘显示的是玻璃下方背景被压缩后的镜像，而不是把外面的东西弯进来。</li>
+        <li><b>色散</b>：<code>R = c + off·(1 − 0.12·slope)</code>、<code>B = c + off·(1 + 0.12·slope)</code>——三个通道折射量不同，边缘出现光谱边纹。左图边缘能看到橙/青色分离。</li>
+        <li><b>边缘亮线</b>：<code>dot(N, −L)</code> 的两道对称角度瓣、<code>pow 4.5</code>（离轴 30° 剩一半、45° 归零），驱动一条 2px 贴边亮线 + 内侧 ≤6px 的 <code>pow 1.5</code> 辉光。</li>
+        <li><b>adaptiveLensScale</b>：小控件自动封顶——<code>bevel ≤ 0.3×短边</code>、<code>refract ≤ 0.7×短边</code>、亮线带 <code>≤ 0.05×短边</code>。56dp 圆形就是这样从 48/160 收到 16.8/39.2 的。</li>
+      </ul>
+      <h2>动手点</h2>
+      <ul>
+        <li>对比上下两块玻璃：<b>同一套参数</b>，上面压在高频细节上能看见压缩环与条纹扭曲，下面压在平滑渐变上几乎什么都没有——这是官方点名的坑：折射只在有高频内容时可见。</li>
+        <li>指针绕着圆角玻璃转一圈：亮线会跟着走到迎光的那一侧，而不是全周常亮。</li>
+        <li>看三块玻璃的实测参数（标注在每块下方），小圆形的值明显被 adaptive cap 压过。</li>
+      </ul>
+      <h2>刻意没做</h2>
+      <ul class="never">
+        <li>不用 <code>backdrop-filter</code> 假装折射（它只能模糊，弯不了背景）；不把 AGSL/C++ NEON 那套渲染栈搬过来；不做双形状 smin 融合与按压液态凸起（Android View 体系的能力，Web 侧没有对等物）。</li>
+      </ul>
+    </aside>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
